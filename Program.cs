@@ -37,7 +37,8 @@ while (true)
             break;
 
         case "4":
-            Console.WriteLine("POST selected");
+            // Console.WriteLine("POST selected");
+            await CreatePostAsync(client);
             break;
 
         default:
@@ -71,6 +72,37 @@ static async Task ShowPostAsync(HttpClient client)
     Console.WriteLine(post.Title);
     Console.WriteLine($"By: {author.Name}");
     Console.WriteLine(post.Body);
+
+}
+
+static async Task CreatePostAsync(HttpClient client)
+{
+    Console.Write("User Id: ");
+
+    if (!int.TryParse(Console.ReadLine(), out int userId) || userId <= 0)
+    {
+        Console.WriteLine("Invalid UserId.");
+        return;
+    }
+
+    Console.Write("Title: ");
+    string title = Console.ReadLine() ?? "";
+
+    Console.Write("Content: ");
+    string body = Console.ReadLine() ?? "";
+
+    var newPost = new
+    {
+        userId,
+        title,
+        body
+    };
+
+    using HttpResponseMessage response = await client.PostAsJsonAsync("posts", newPost);
+
+    Console.WriteLine($"Status code: {(int)response.StatusCode}");
+
+    Console.WriteLine(await response.Content.ReadAsStringAsync());
 
 }
 
